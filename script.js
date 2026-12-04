@@ -22,7 +22,6 @@ const printBtn = document.getElementById("printBtn");
 const themeBtn = document.getElementById("themeBtn");
 const editBtn = document.getElementById("editBtn");
 const photoBtn = document.getElementById("photoBtn");
-const resetBtn = document.getElementById("resetBtn");
 const fileInput = document.getElementById("fileInput");
 const avatar = document.getElementById("avatar");
 const avatarImg = document.getElementById("avatarImg");
@@ -40,12 +39,12 @@ let cropper = null;
 let pendingFile = null;
 let toastTimer = null;
 
-// ── Theme ──
+// ── Theme (default: light / professional) ──
 applyTheme(localStorage.getItem(KEYS.theme) || "light");
 
 function applyTheme(theme) {
   root.setAttribute("data-theme", theme);
-  themeBtn.textContent = theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
+  themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
   themeBtn.setAttribute(
     "aria-label",
     theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
@@ -115,7 +114,9 @@ function saveFields() {
 // ── Skills ──
 function readSkills() {
   return [...document.querySelectorAll("#skillList li")].map((li) => {
-    return li.querySelector("[data-field]")?.textContent?.trim() || "";
+    const name = li.querySelector("[data-field]")?.textContent?.trim() || "";
+    const v = li.querySelector(".bar i")?.style.getPropertyValue("--v") || "50%";
+    return `${name}|${v.replace("%", "")}`;
   });
 }
 
@@ -124,14 +125,14 @@ function writeSkills(lines) {
   if (!list) return;
   list.innerHTML = "";
   lines.forEach((line) => {
-    const name = line.split("|", 1)[0].trim();
-    if (!name) return;
+    const [name, pct] = line.split("|");
+    const value = Math.min(100, Math.max(0, parseFloat(pct) || 50));
     const li = document.createElement("li");
-    const field = document.createElement("span");
-    field.setAttribute("data-field", "");
-    field.textContent = name;
-    li.appendChild(field);
+    li.innerHTML =
+      `<span data-field></span><span class="bar"><i style="--v:${value}%"></i></span>`;
+    li.querySelector("[data-field]").textContent = (name || "Skill").trim();
     list.appendChild(li);
+    li.querySelector(".bar i").classList.add("in");
   });
   saveFields();
   localStorage.setItem(KEYS.skills, JSON.stringify(lines));
@@ -469,7 +470,7 @@ function setEditing(on) {
 
 editBtn.addEventListener("click", () => setEditing(!editing));
 
-// Save while typing (debounced)
+// Save while typing (debounced) — autosave on every edit
 let saveTimer = null;
 document.addEventListener("input", (e) => {
   if (!editing) return;
@@ -478,17 +479,76 @@ document.addEventListener("input", (e) => {
   saveTimer = setTimeout(saveFields, 400);
 });
 
-// ── Reset ──
-resetBtn.addEventListener("click", () => {
-  if (!confirm("Reset all text, skills, and photo to the original resume?")) return;
-  localStorage.removeItem(KEYS.fields);
-  localStorage.removeItem(KEYS.photo);
-  localStorage.removeItem(KEYS.skills);
-  location.reload();
+// Flush pending autosave if the tab closes before the debounce fires
+window.addEventListener("beforeunload", () => {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveFields();
+  }
 });
 
 // ── Print ──
 printBtn.addEventListener("click", () => window.print());
+
+// ── Export HTML (bake edits into the source file so commits keep them) ──
+const exportBtn = document.getElementById("exportBtn");
+
+function buildExportHtml() {
+  const doc = document.documentElement.cloneNode(true);
+
+  doc.setAttribute("data-theme", "light");
+  doc.querySelector("body")?.classList.remove("editing");
+
+  const resume = doc.querySelector("#resume");
+  if (resume) resume.innerHTML = serializeResume();
+
+  doc.querySelectorAll("[data-field]").forEach((n) => n.removeAttribute("data-field"));
+  doc.querySelectorAll("[contenteditable]").forEach((n) => n.removeAttribute("contenteditable"));
+  doc.querySelectorAll(".box-ctl").forEach((n) => n.remove());
+  doc.querySelectorAll(".bar i").forEach((n) => n.classList.remove("in"));
+
+  const avatar = doc.querySelector("#avatar");
+  avatar?.classList.remove("has-photo");
+  const avatarImg = doc.querySelector("#avatarImg");
+  if (avatarImg) {
+    avatarImg.removeAttribute("src");
+    avatarImg.setAttribute("hidden", "");
+  }
+  doc.querySelector("#avatarInitials")?.removeAttribute("hidden");
+
+  ["viewModal", "cropModal", "toast", "skillEditor", "fileInput", "viewEmpty"].forEach((id) => {
+    const el = doc.querySelector("#" + id);
+    if (el) el.setAttribute("hidden", "");
+  });
+  doc.querySelector("#viewChange")?.removeAttribute("hidden");
+  const viewImg = doc.querySelector("#viewImg");
+  if (viewImg) {
+    viewImg.removeAttribute("src");
+    viewImg.classList.remove("is-visible");
+  }
+  doc.querySelector("#cropImg")?.removeAttribute("src");
+  const skillTextEl = doc.querySelector("#skillText");
+  if (skillTextEl) skillTextEl.value = "";
+  const toastEl2 = doc.querySelector("#toast");
+  if (toastEl2) toastEl2.textContent = "";
+
+  return "<!DOCTYPE html>\n" + doc.outerHTML;
+}
+
+if (exportBtn) {
+  exportBtn.addEventListener("click", () => {
+    const blob = new Blob([buildExportHtml()], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "index.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    toast("index.html saved — replace it in your repo, then commit");
+  });
+}
 
 window.addEventListener("beforeprint", () => {
   document.querySelectorAll(".bar i").forEach((bar) => bar.classList.add("in"));

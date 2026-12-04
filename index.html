@@ -13,10 +13,10 @@
 <body>
   <div class="toolbar no-print">
     <button id="printBtn" class="btn btn-primary" type="button">Download / Print PDF</button>
-    <button id="themeBtn" class="btn" type="button" aria-label="Toggle light and dark mode">☀️ Light mode</button>
+    <button id="themeBtn" class="btn" type="button" aria-label="Toggle light and dark mode">Dark mode</button>
     <button id="editBtn" class="btn" type="button">Edit mode: OFF</button>
     <button id="photoBtn" class="btn" type="button">Change photo</button>
-    <button id="resetBtn" class="btn" type="button">Reset</button>
+    <button id="exportBtn" class="btn" type="button" title="Download index.html with your edits baked in — replace the file in your repo, then commit">Export HTML</button>
   </div>
 
   <main class="resume" id="resume">
@@ -26,26 +26,30 @@
           <img id="avatarImg" class="avatar-img" alt="Profile" hidden />
           <span class="avatar-initials" id="avatarInitials">KC</span>
           <span class="status"></span>
-          <button type="button" class="avatar-edit no-print" id="avatarEditBtn" aria-label="Change photo" title="Change photo">📷</button>
+          <button type="button" class="avatar-edit no-print" id="avatarEditBtn" aria-label="Change photo" title="Change photo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
         </div>
       </div>
       <div class="hero-text">
         <p class="role" data-field>Information Technology Student · OJT Applicant</p>
         <h1 data-field>Khane B. <span>Cruz</span></h1>
         <p class="handle" data-field>Calasiao, Pangasinan</p>
-        <p class="tagline" data-field>IT student at Pangasinan State University with academic experience in web development and previous office work immersion. Seeking an OJT placement to apply foundational technical and administrative skills while learning from an experienced team.</p>
+        <p class="tagline" data-field>Information Technology student with academic project experience in web development and work immersion experience supporting office tasks. Dependable, detail-oriented, and eager to learn while contributing to a professional team.</p>
       </div>
       <ul class="contact">
         <li>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
           <span data-field>Calasiao, Pangasinan</span>
         </li>
         <li>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
           <a href="tel:09203865964" data-field>0920 386 5964</a>
         </li>
         <li>
-          <a href="mailto:Khane20052026@gmail.com" data-field>Khane20052026@gmail.com</a>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+          <a href="mailto:Khane20052026@gmail.com" data-field>khane20052026@gmail.com</a>
         </li>
         <li>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
           <span data-field>PSU · San Carlos Campus</span>
         </li>
       </ul>
@@ -54,14 +58,21 @@
     <section class="grid-2">
       <div class="col-main">
         <section class="block">
+          <h2 data-field>Career Objective</h2>
+          <div class="item">
+            <p data-field>Seeking an OJT placement where I can apply my foundational Information Technology and administrative skills, support day-to-day operations, and gain practical experience while learning from experienced professionals.</p>
+          </div>
+        </section>
+
+        <section class="block">
           <h2 data-field>Education</h2>
           <article class="item">
             <div class="item-head">
               <h3 data-field>BS Information Technology</h3>
-              <span class="date" data-field>In progress</span>
+              <span class="date" data-field>Undergraduate Studies</span>
             </div>
             <p class="sub" data-field>Pangasinan State University · San Carlos Campus</p>
-            <p class="muted" data-field>Relevant coursework: Computer Applications, Office Productivity Tools, Networking, Programming Fundamentals</p>
+            <p class="muted" data-field>Relevant coursework: Computer Applications, Office Productivity Tools, Networking, and Programming Fundamentals</p>
           </article>
           <article class="item">
             <div class="item-head">
@@ -69,11 +80,18 @@
               <span class="date" data-field>2017 – 2023</span>
             </div>
             <p class="sub" data-field>Bolingit National High School · San Carlos City, Pangasinan</p>
-            <p class="muted" data-field>TVL Track · Major in SMAW &amp; Masonry</p>
+            <p class="muted" data-field>Technical-Vocational-Livelihood (TVL) Track · Specialization in SMAW and Masonry</p>
             <ul class="bullets">
-              <li data-field>Trained in Shielded Metal Arc Welding (SMAW) and Masonry under the TVL specialization.</li>
-              <li data-field>Completed Grade 12 Work Immersion at engineering offices in San Carlos City.</li>
+              <li data-field>Received training in Shielded Metal Arc Welding (SMAW) and Masonry.</li>
+              <li data-field>Completed Grade 12 work immersion at engineering offices in San Carlos City.</li>
             </ul>
+          </article>
+          <article class="item">
+            <div class="item-head">
+              <h3 data-field>Elementary</h3>
+              <span class="date" data-field>2011 – 2017</span>
+            </div>
+            <p class="sub" data-field>Puguis Elementary School · La Trinidad, Benguet</p>
           </article>
         </section>
 
@@ -81,10 +99,17 @@
           <h2><span data-field>Projects</span> <span class="hint no-print">— Edit mode: click text · ＋ add · ✕ delete</span></h2>
           <article class="item">
             <div class="item-head">
+              <h3 data-field>E-yakap — Capstone Project</h3>
+              <span class="tech-chips" data-field><span>Capstone</span></span>
+            </div>
+            <p data-field>Capstone project developed as part of the BS Information Technology program.</p>
+          </article>
+          <article class="item">
+            <div class="item-head">
               <h3 data-field>Student Management System (Django)</h3>
               <span class="tech-chips" data-field><span>Python</span><span>Django</span></span>
             </div>
-            <p data-field>Full-stack student management system built with Django — records, courses, and admin workflows. Final project for ELEC4.</p>
+            <p data-field>Developed a full-stack student management system using Django to manage student records, courses, and administrative workflows. Completed as the ELEC 4 final project.</p>
             <p class="muted" data-field><a href="https://github.com/23SC4153/KBC_python_django_studentmanagement" target="_blank" rel="noopener">github.com/23SC4153/KBC_python_django_studentmanagement</a> · also <a href="https://github.com/23SC4153/kbc_pythondjango" target="_blank" rel="noopener">kbc_pythondjango</a></p>
           </article>
           <article class="item">
@@ -92,15 +117,15 @@
               <h3 data-field>Laravel App (Blade)</h3>
               <span class="tech-chips" data-field><span>Laravel</span><span>Blade</span><span>MySQL</span></span>
             </div>
-            <p data-field>Server-rendered Laravel application using Blade templates — routing, controllers, and database-driven pages.</p>
+            <p data-field>Built a server-rendered web application with Laravel and Blade, implementing routes, controllers, and database-driven pages.</p>
             <p class="muted" data-field><a href="https://github.com/23SC4153/KBC_Laravel1" target="_blank" rel="noopener">github.com/23SC4153/KBC_Laravel1</a></p>
           </article>
           <article class="item">
             <div class="item-head">
-              <h3 data-field>ELEC3 JavaScript Final Project</h3>
+              <h3 data-field>ELEC 3 JavaScript Final Project</h3>
               <span class="tech-chips" data-field><span>JavaScript</span></span>
             </div>
-            <p data-field>Course project focused on JavaScript and interactive front-end functionality.</p>
+            <p data-field>Created an interactive JavaScript project as part of the ELEC 3 coursework.</p>
             <p class="muted" data-field><a href="https://github.com/23SC4153/finalss-progect-elec3" target="_blank" rel="noopener">github.com/23SC4153/finalss-progect-elec3</a></p>
           </article>
           <article class="item">
@@ -108,7 +133,7 @@
               <h3 data-field>Khane Resume (this site)</h3>
               <span class="tech-chips" data-field><span>HTML</span><span>CSS</span><span>JavaScript</span></span>
             </div>
-            <p data-field>Responsive resume website with theme switching, in-browser editing, photo cropping, and print-ready PDF export.</p>
+            <p data-field>Designed and built an interactive, print-ready resume website with theme switching, in-browser editing, profile photo cropping, and PDF export.</p>
             <p class="muted" data-field><a href="https://github.com/23SC4153/Khane_Resume" target="_blank" rel="noopener">github.com/23SC4153/Khane_Resume</a></p>
           </article>
         </section>
@@ -117,15 +142,15 @@
           <h2 data-field>Experience</h2>
           <article class="item">
             <div class="item-head">
-              <h3 data-field>Work Immersion — Engineering Offices</h3>
+              <h3 data-field>Work Immersion Student — Engineering Offices</h3>
               <span class="date" data-field>Grade 12 · 2022 – 2023</span>
             </div>
             <p class="sub" data-field>Engineering offices · San Carlos City, Pangasinan</p>
             <ul class="bullets">
-              <li data-field>Organized and filed office documents and records.</li>
-              <li data-field>Entered information and updated records using Microsoft Office applications.</li>
+              <li data-field>Organized, filed, and maintained office documents.</li>
+              <li data-field>Entered records and data using Microsoft Office applications.</li>
               <li data-field>Provided clerical support to office staff with day-to-day tasks.</li>
-              <li data-field>Assisted with the setup and dismantling of event structures for a barangay fiesta.</li>
+              <li data-field>Assisted with dismantling and clearing stage structures after a barangay fiesta.</li>
             </ul>
           </article>
           <article class="item">
@@ -135,8 +160,8 @@
             </div>
             <p class="sub" data-field>Construction site · Pangasinan</p>
             <ul class="bullets">
-              <li data-field>Handled and moved construction materials, including cement, sand, and soil.</li>
-              <li data-field>Supported general construction and site tasks as assigned.</li>
+              <li data-field>Transported construction materials, including cement, sand, and soil.</li>
+              <li data-field>Supported general construction and material-handling tasks.</li>
             </ul>
           </article>
         </section>
@@ -144,19 +169,41 @@
 
       <aside class="col-side">
         <section class="block">
-          <h2 data-field>Skills &amp; Tools</h2>
+          <h2 data-field>Skills</h2>
           <ul class="skill-list" id="skillList">
-            <li><span data-field>Microsoft Word, Excel &amp; PowerPoint</span></li>
-            <li><span data-field>Google Docs</span></li>
-            <li><span data-field>Figma</span></li>
-            <li><span data-field>Computer troubleshooting</span></li>
-            <li><span data-field>Python, Django, Laravel, MySQL &amp; JavaScript</span></li>
+            <li><span data-field>Microsoft Excel</span><span class="bar"><i style="--v:85%"></i></span></li>
+            <li><span data-field>Microsoft PowerPoint</span><span class="bar"><i style="--v:85%"></i></span></li>
+            <li><span data-field>Microsoft Word / Google Docs</span><span class="bar"><i style="--v:85%"></i></span></li>
+            <li><span data-field>Figma</span><span class="bar"><i style="--v:75%"></i></span></li>
+            <li><span data-field>Basic Computer Troubleshooting</span><span class="bar"><i style="--v:80%"></i></span></li>
           </ul>
-          <p class="muted no-print" id="skillHint">Edit mode: click a skill to rename it, or add and remove entries.</p>
+          <div class="tag-row" data-field>
+            <span>Car Driving</span><span>Motorcycle Riding</span>
+          </div>
+          <p class="muted no-print" id="skillHint">Edit mode: rename skills by clicking them — set levels in the box below (<code>Name|percent</code>).</p>
           <div class="skill-editor no-print" id="skillEditor" hidden>
-            <label>Skills (one per line)</label>
+            <label>Skill levels (one per line: <code>Name|percent</code>)</label>
             <textarea id="skillText" rows="10" spellcheck="false"></textarea>
             <button type="button" class="btn btn-primary" id="skillApply">Apply skills</button>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 data-field>Personal Information</h2>
+          <dl class="facts">
+            <div><dt data-field>Nickname</dt><dd data-field>Kani</dd></div>
+            <div><dt data-field>Age</dt><dd data-field>21</dd></div>
+            <div><dt data-field>Gender</dt><dd data-field>Male</dd></div>
+            <div><dt data-field>Civil Status</dt><dd data-field>Single</dd></div>
+            <div><dt data-field>Height / Weight</dt><dd data-field>175 cm · 55 kg</dd></div>
+            <div><dt data-field>Religion</dt><dd data-field>Roman Catholic</dd></div>
+          </dl>
+        </section>
+
+        <section class="block">
+          <h2 data-field>References</h2>
+          <div class="item">
+            <p class="muted" data-field>Available upon request.</p>
           </div>
         </section>
       </aside>
