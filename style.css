@@ -943,11 +943,50 @@ body.editing .hint {
     margin: 10mm;
   }
 
+  /* Always print in light colors, even when screen is in dark mode */
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg: #ffffff;
+    --bg-2: #ffffff;
+    --paper: #ffffff;
+    --paper-2: #ffffff;
+    --ink: #111111;
+    --muted: #444444;
+    --line: rgba(0, 0, 0, 0.18);
+    --purple: #7e22ce;
+    --purple-2: #6b21a8;
+    --red: #dc2626;
+    --red-2: #ef4444;
+    --chip: rgba(126, 34, 206, 0.1);
+    --chip-ink: #6b21a8;
+    --shadow: none;
+    --grad: linear-gradient(135deg, #7e22ce 0%, #6b21a8 45%, #dc2626 100%);
+    --grad-soft: linear-gradient(135deg, rgba(126, 34, 206, 0.08), rgba(220, 38, 38, 0.05));
+    --glow-1: transparent;
+    --glow-2: transparent;
+    --glow-3: transparent;
+    --card-hover: transparent;
+  }
+
   body {
     background: #fff !important;
     color: #111 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  .hero,
+  .col-side {
+    background: #fff !important;
+  }
+
+  .hero::after {
+    background: none !important;
+  }
+
+  .date {
+    color: #fff !important;
   }
 
   .no-print,
