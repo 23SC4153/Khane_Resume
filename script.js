@@ -18,9 +18,9 @@ const toastEl = document.getElementById("toast");
 
 const KEYS = {
   theme: "resume-theme",
-  fields: "resume-fields",
+  fields: "resume-fields-v2",
   photo: "resume-photo",
-  skills: "resume-skills",
+  skills: "resume-skills-v2",
 };
 
 let editing = false;
@@ -59,6 +59,24 @@ function toast(msg) {
 }
 
 // ── Text fields ──
+const EDIT_EXCLUDE =
+  ".no-print, .bar, .ico, .avatar, .avatar-edit, .status, .modal, .skill-editor, .toolbar";
+
+function markEditableFields() {
+  const resume = document.getElementById("resume");
+  if (!resume) return;
+  resume.querySelectorAll("*").forEach((el) => {
+    if (el.hasAttribute("data-field")) return;
+    if (el.closest(EDIT_EXCLUDE)) return;
+    if (el.closest("[data-field]")) return;
+    if (el.querySelector("[data-field]")) return;
+    const ownText = [...el.childNodes].some(
+      (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()
+    );
+    if (ownText) el.setAttribute("data-field", "");
+  });
+}
+
 function fieldEls() {
   return [...document.querySelectorAll("[data-field]")];
 }
@@ -388,6 +406,7 @@ function observeBars() {
 }
 
 // ── Init ──
+markEditableFields();
 loadFields();
 loadSkills();
 loadPhoto();
