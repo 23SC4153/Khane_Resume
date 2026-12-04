@@ -1,3 +1,22 @@
+const KEYS = {
+  theme: "resume-theme",
+  fields: "resume-structure-v1",
+  photo: "resume-photo",
+  skills: "resume-skills-v2",
+};
+
+// Restore saved resume structure BEFORE caching element refs,
+// so add/delete of boxes survives reloads.
+(function loadStructure() {
+  const raw = localStorage.getItem(KEYS.fields);
+  if (!raw || raw[0] !== "<") return; // ignore old array-format saves
+  try {
+    document.getElementById("resume").innerHTML = raw;
+  } catch (_) {
+    localStorage.removeItem(KEYS.fields);
+  }
+})();
+
 const root = document.documentElement;
 const printBtn = document.getElementById("printBtn");
 const themeBtn = document.getElementById("themeBtn");
@@ -15,13 +34,6 @@ const skillEditor = document.getElementById("skillEditor");
 const skillText = document.getElementById("skillText");
 const skillApply = document.getElementById("skillApply");
 const toastEl = document.getElementById("toast");
-
-const KEYS = {
-  theme: "resume-theme",
-  fields: "resume-fields-v2",
-  photo: "resume-photo",
-  skills: "resume-skills-v2",
-};
 
 let editing = false;
 let cropper = null;
@@ -60,7 +72,7 @@ function toast(msg) {
 
 // ── Text fields ──
 const EDIT_EXCLUDE =
-  ".no-print, .bar, .ico, .avatar, .avatar-edit, .status, .modal, .skill-editor, .toolbar";
+  ".no-print, .bar, .ico, .avatar, .avatar-edit, .status, .modal, .skill-editor, .toolbar, .box-ctl";
 
 function markEditableFields() {
   const resume = document.getElementById("resume");
@@ -81,21 +93,23 @@ function fieldEls() {
   return [...document.querySelectorAll("[data-field]")];
 }
 
-function saveFields() {
-  const data = fieldEls().map((el) => el.innerHTML);
-  localStorage.setItem(KEYS.fields, JSON.stringify(data));
+// Serialize the whole resume (structure + text) so added/deleted boxes persist.
+function serializeResume() {
+  const clone = document.getElementById("resume").cloneNode(true);
+  clone.querySelectorAll(".box-ctl").forEach((n) => n.remove());
+  clone.querySelectorAll("[contenteditable]").forEach((n) =>
+    n.removeAttribute("contenteditable")
+  );
+  clone.querySelector("#avatarImg")?.removeAttribute("src");
+  clone.querySelector("#skillEditor")?.setAttribute("hidden", "");
+  return clone.innerHTML;
 }
 
-function loadFields() {
-  const raw = localStorage.getItem(KEYS.fields);
-  if (!raw) return;
+function saveFields() {
   try {
-    const data = JSON.parse(raw);
-    fieldEls().forEach((el, i) => {
-      if (data[i] != null) el.innerHTML = data[i];
-    });
+    localStorage.setItem(KEYS.fields, serializeResume());
   } catch (_) {
-    localStorage.removeItem(KEYS.fields);
+    toast("Storage full — remove the photo or delete some boxes");
   }
 }
 
@@ -110,6 +124,7 @@ function readSkills() {
 
 function writeSkills(lines) {
   const list = document.getElementById("skillList");
+  if (!list) return;
   list.innerHTML = "";
   lines.forEach((line) => {
     const [name, pct] = line.split("|");
@@ -135,15 +150,17 @@ function loadSkills() {
   }
 }
 
-skillApply.addEventListener("click", () => {
-  const lines = skillText.value
-    .split("\n")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (!lines.length) return;
-  writeSkills(lines);
-  toast("Skills updated");
-});
+if (skillApply) {
+  skillApply.addEventListener("click", () => {
+    const lines = skillText.value
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!lines.length) return;
+    writeSkills(lines);
+    toast("Skills updated");
+  });
+}
 
 // ── Photo ──
 const viewModal = document.getElementById("viewModal");
@@ -338,24 +355,117 @@ zoomRange.addEventListener("input", () => {
   } catch (_) {}
 });
 
+// ── Box controls (add / delete) ──
+const BOX_SEL =
+  "section.block, .item, .stat, .facts > div, .contact > li, .bullets > li, .plain > li, .skill-list > li";
+
+function stripClone(clone) {
+  clone.querySelectorAll(".box-ctl, .skill-editor, [contenteditable]").forEach((n) => {
+    if (n.classList.contains("skill-editor")) n.remove();
+    else if (n.classList.contains("box-ctl")) n.remove();
+    else n.removeAttribute("contenteditable");
+  });
+  clone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+}
+
+function placeholderFor(el) {
+  const t = el.tagName;
+  if (t === "H1" || t === "H2" || t === "H3") return "New entry";
+  if (el.classList.contains("date")) return "Date";
+  if (el.classList.contains("sub")) return "Place / role";
+  if (t === "DT") return "Label";
+  if (t === "DD") return "Value";
+  if (t === "B") return "0";
+  if (el.classList.contains("muted")) return "Optional detail";
+  return "Type here…";
+}
+
+function duplicateBox(box) {
+  const clone = box.cloneNode(true);
+  stripClone(clone);
+  const isSection = box.matches("section.block");
+  if (!isSection) {
+    const targets = [];
+    if (box.hasAttribute("data-field")) targets.push(clone);
+    clone.querySelectorAll("[data-field]").forEach((el) => targets.push(el));
+    targets.forEach((el) => {
+      el.textContent = placeholderFor(el);
+    });
+  }
+  box.after(clone);
+  refreshAfterChange(isSection ? "Section added — edit its text" : "Box added");
+}
+
+function deleteBox(box) {
+  if (box.matches("section.block")) {
+    const column = box.parentElement;
+    const siblings = column ? column.querySelectorAll(":scope > section.block") : [];
+    if (siblings.length <= 1) {
+      toast("Cannot delete the last section of a column");
+      return;
+    }
+    if (!confirm("Delete this whole section?")) return;
+  }
+  box.remove();
+  refreshAfterChange("Box deleted");
+}
+
+function refreshAfterChange(msg) {
+  markEditableFields();
+  applyEditable();
+  mountBoxControls();
+  saveFields();
+  observeBars();
+  toast(msg);
+}
+
+function mountBoxControls() {
+  document.querySelectorAll(".box-ctl").forEach((n) => n.remove());
+  if (!editing) return;
+  document.querySelectorAll(BOX_SEL).forEach((box) => {
+    const ctl = document.createElement("span");
+    ctl.className = "box-ctl no-print";
+    ctl.setAttribute("contenteditable", "false");
+    ctl.innerHTML =
+      '<button type="button" class="box-btn box-add" title="Add a box after this one" aria-label="Add box">＋</button>' +
+      '<button type="button" class="box-btn box-del" title="Delete this box" aria-label="Delete box">✕</button>';
+    ctl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".box-btn");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.classList.contains("box-add")) duplicateBox(box);
+      else deleteBox(box);
+    });
+    box.appendChild(ctl);
+  });
+}
+
 // ── Edit mode ──
+function applyEditable() {
+  fieldEls().forEach((el) => {
+    if (editing) el.setAttribute("contenteditable", "true");
+    else el.removeAttribute("contenteditable");
+  });
+}
+
 function setEditing(on) {
   editing = on;
   document.body.classList.toggle("editing", on);
   editBtn.textContent = `Edit mode: ${on ? "ON" : "OFF"}`;
 
-  fieldEls().forEach((el) => {
-    if (on) el.setAttribute("contenteditable", "true");
-    else el.removeAttribute("contenteditable");
-  });
+  applyEditable();
+  mountBoxControls();
 
-  skillEditor.hidden = !on;
+  if (skillEditor) skillEditor.hidden = !on;
   if (on) {
-    skillText.value = readSkills().join("\n");
-    toast("Click any text to edit · 📷 changes photo · click avatar to view");
+    if (skillText) skillText.value = readSkills().join("\n");
+    toast("Click text to edit · ＋ adds a box · ✕ deletes it");
   } else {
     saveFields();
-    localStorage.setItem(KEYS.skills, JSON.stringify(readSkills()));
+    try {
+      localStorage.setItem(KEYS.skills, JSON.stringify(readSkills()));
+    } catch (_) {}
     toast("Edits saved");
   }
 }
@@ -407,11 +517,14 @@ function observeBars() {
 
 // ── Init ──
 markEditableFields();
-loadFields();
 loadSkills();
 loadPhoto();
 observeBars();
 
 // Re-bind after skill rewrite
 const skillList = document.getElementById("skillList");
-new MutationObserver(() => observeBars()).observe(skillList, { childList: true });
+if (skillList) {
+  new MutationObserver(() => observeBars()).observe(skillList, {
+    childList: true,
+  });
+}

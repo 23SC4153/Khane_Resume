@@ -298,6 +298,76 @@ body.editing [data-field]:focus {
   background: rgba(245, 158, 11, 0.14);
 }
 
+/* ── Box add / delete controls (edit mode) ── */
+.box-ctl {
+  display: none;
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  gap: 4px;
+  z-index: 6;
+}
+
+body.editing section.block,
+body.editing .item,
+body.editing .stat,
+body.editing .facts > div,
+body.editing .contact > li,
+body.editing .bullets > li,
+body.editing .plain > li,
+body.editing .skill-list > li {
+  position: relative;
+}
+
+body.editing .box-ctl {
+  display: inline-flex;
+}
+
+.box-btn {
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.box-btn:hover {
+  transform: scale(1.12);
+}
+
+.box-add:hover {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+
+.box-del:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+body.editing .bullets > li .box-ctl,
+body.editing .plain > li .box-ctl,
+body.editing .skill-list > li .box-ctl,
+body.editing .contact > li .box-ctl,
+body.editing .facts > div .box-ctl {
+  top: 2px;
+  right: 4px;
+}
+
 /* ── Crop modal ── */
 .modal {
   position: fixed;
