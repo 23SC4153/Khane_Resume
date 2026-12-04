@@ -41,8 +41,7 @@ let pendingFile = null;
 let toastTimer = null;
 
 // ── Theme ──
-const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-applyTheme(localStorage.getItem(KEYS.theme) || (prefersLight ? "light" : "dark"));
+applyTheme(localStorage.getItem(KEYS.theme) || "light");
 
 function applyTheme(theme) {
   root.setAttribute("data-theme", theme);
@@ -116,9 +115,7 @@ function saveFields() {
 // ── Skills ──
 function readSkills() {
   return [...document.querySelectorAll("#skillList li")].map((li) => {
-    const name = li.querySelector("[data-field]")?.textContent?.trim() || "";
-    const v = li.querySelector(".bar i")?.style.getPropertyValue("--v") || "50%";
-    return `${name}|${v.replace("%", "")}`;
+    return li.querySelector("[data-field]")?.textContent?.trim() || "";
   });
 }
 
@@ -127,14 +124,14 @@ function writeSkills(lines) {
   if (!list) return;
   list.innerHTML = "";
   lines.forEach((line) => {
-    const [name, pct] = line.split("|");
-    const value = Math.min(100, Math.max(0, parseFloat(pct) || 50));
+    const name = line.split("|", 1)[0].trim();
+    if (!name) return;
     const li = document.createElement("li");
-    li.innerHTML =
-      `<span data-field></span><span class="bar"><i style="--v:${value}%"></i></span>`;
-    li.querySelector("[data-field]").textContent = (name || "Skill").trim();
+    const field = document.createElement("span");
+    field.setAttribute("data-field", "");
+    field.textContent = name;
+    li.appendChild(field);
     list.appendChild(li);
-    li.querySelector(".bar i").classList.add("in");
   });
   saveFields();
   localStorage.setItem(KEYS.skills, JSON.stringify(lines));
