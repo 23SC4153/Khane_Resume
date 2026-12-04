@@ -16,16 +16,20 @@
   --radius: 20px;
   --grad: linear-gradient(135deg, #a855f7 0%, #7c3aed 45%, #ef4444 100%);
   --grad-soft: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(239, 68, 68, 0.14));
+  --glow-1: rgba(168, 85, 247, 0.35);
+  --glow-2: rgba(239, 68, 68, 0.22);
+  --glow-3: rgba(124, 58, 237, 0.2);
+  --card-hover: rgba(168, 85, 247, 0.06);
 }
 
 [data-theme="light"] {
-  --bg: #f3eefb;
-  --bg-2: #ece4fa;
+  --bg: #f6f1fc;
+  --bg-2: #efe6fb;
   --paper: #ffffff;
-  --paper-2: #faf7ff;
-  --ink: #221238;
-  --muted: #6b5a84;
-  --line: rgba(34, 18, 56, 0.1);
+  --paper-2: #fdfaff;
+  --ink: #1f1235;
+  --muted: #64557c;
+  --line: rgba(31, 18, 53, 0.1);
   --purple: #9333ea;
   --purple-2: #7e22ce;
   --red: #dc2626;
@@ -35,6 +39,38 @@
   --shadow: 0 20px 50px rgba(88, 28, 135, 0.14);
   --grad: linear-gradient(135deg, #9333ea 0%, #7e22ce 45%, #dc2626 100%);
   --grad-soft: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(220, 38, 38, 0.08));
+  --glow-1: rgba(147, 51, 234, 0.22);
+  --glow-2: rgba(220, 38, 38, 0.14);
+  --glow-3: rgba(124, 58, 237, 0.12);
+  --card-hover: rgba(147, 51, 234, 0.06);
+}
+
+[data-theme="light"] .hero {
+  background:
+    linear-gradient(160deg, rgba(147, 51, 234, 0.16), rgba(220, 38, 38, 0.1)),
+    var(--paper-2);
+}
+
+[data-theme="light"] .hero::after {
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.18), transparent 70%);
+}
+
+[data-theme="light"] .col-side {
+  background:
+    linear-gradient(180deg, rgba(147, 51, 234, 0.04), rgba(220, 38, 38, 0.03)),
+    var(--paper-2);
+}
+
+[data-theme="light"] .avatar {
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 7px color-mix(in srgb, var(--purple) 65%, var(--red)),
+    0 14px 30px rgba(147, 51, 234, 0.28);
+}
+
+[data-theme="light"] .item:hover {
+  background: var(--card-hover);
+  box-shadow: 0 12px 28px rgba(147, 51, 234, 0.12);
 }
 
 * {
@@ -50,12 +86,24 @@ body {
   font-family: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
   color: var(--ink);
   background:
-    radial-gradient(900px 480px at 8% -5%, rgba(168, 85, 247, 0.35), transparent 60%),
-    radial-gradient(800px 420px at 95% 8%, rgba(239, 68, 68, 0.22), transparent 55%),
-    radial-gradient(700px 500px at 50% 110%, rgba(124, 58, 237, 0.2), transparent 60%),
+    radial-gradient(900px 480px at 8% -5%, var(--glow-1), transparent 60%),
+    radial-gradient(800px 420px at 95% 8%, var(--glow-2), transparent 55%),
+    radial-gradient(700px 500px at 50% 110%, var(--glow-3), transparent 60%),
     var(--bg);
   line-height: 1.55;
   min-height: 100vh;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.resume,
+.toolbar,
+.item,
+.stat,
+.skill-list li,
+.facts div,
+.plain li,
+.contact {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .toolbar {
@@ -179,6 +227,15 @@ body.editing .btn#editBtn {
   height: 100%;
   object-fit: cover;
   z-index: 1;
+  display: none;
+}
+
+.avatar.has-photo .avatar-img {
+  display: block;
+}
+
+.avatar.has-photo .avatar-initials {
+  display: none;
 }
 
 .avatar-initials {
@@ -302,6 +359,44 @@ body.editing [data-field]:focus {
   gap: 0.5rem;
   justify-content: flex-end;
   margin-top: 0.9rem;
+}
+
+.view-card {
+  text-align: center;
+}
+
+.view-photo-wrap {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(168, 85, 247, 0.25), transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(239, 68, 68, 0.18), transparent 50%),
+    #0a0612;
+  border-radius: 16px;
+  padding: 1rem;
+}
+
+#viewImg {
+  max-width: min(360px, 100%);
+  max-height: 360px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 0 9px rgba(168, 85, 247, 0.7),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+  display: none;
+}
+
+#viewImg.is-visible {
+  display: block;
+}
+
+#viewEmpty {
+  color: #c4b5d8;
+  max-width: 28ch;
+  margin: 0.5rem 0;
 }
 
 /* ── Skill editor ── */

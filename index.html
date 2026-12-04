@@ -13,7 +13,7 @@
 <body>
   <div class="toolbar no-print">
     <button id="printBtn" class="btn btn-primary" type="button">Download / Print PDF</button>
-    <button id="themeBtn" class="btn" type="button">Light mode</button>
+    <button id="themeBtn" class="btn" type="button" aria-label="Toggle light and dark mode">☀️ Light mode</button>
     <button id="editBtn" class="btn" type="button">Edit mode: OFF</button>
     <button id="photoBtn" class="btn" type="button">Change photo</button>
     <button id="resetBtn" class="btn" type="button">Reset</button>
@@ -22,11 +22,11 @@
   <main class="resume" id="resume">
     <header class="hero">
       <div class="avatar-wrap">
-        <div class="avatar" id="avatar" title="Click to change photo">
+        <div class="avatar" id="avatar" title="Click to view photo">
           <img id="avatarImg" class="avatar-img" alt="Profile" hidden />
           <span class="avatar-initials" id="avatarInitials">KC</span>
           <span class="status"></span>
-          <button type="button" class="avatar-edit no-print" id="avatarEditBtn" aria-label="Change photo">📷</button>
+          <button type="button" class="avatar-edit no-print" id="avatarEditBtn" aria-label="Change photo" title="Change photo">📷</button>
         </div>
       </div>
       <div class="hero-text">
@@ -214,6 +214,21 @@
       <span data-field>Internship Resume</span>
     </footer>
   </main>
+
+  <!-- View photo lightbox -->
+  <div class="modal no-print" id="viewModal" hidden>
+    <div class="modal-card view-card" role="dialog" aria-modal="true" aria-labelledby="viewTitle">
+      <h3 id="viewTitle">Profile photo</h3>
+      <div class="view-photo-wrap">
+        <img id="viewImg" alt="Profile photo large view" />
+        <p id="viewEmpty" class="muted" hidden>No photo uploaded yet. Use 📷 or “Change photo” to add one.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="viewClose">Close</button>
+        <button type="button" class="btn btn-primary" id="viewChange">Change photo</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Crop modal -->
   <div class="modal no-print" id="cropModal" hidden>

@@ -29,17 +29,23 @@ let pendingFile = null;
 let toastTimer = null;
 
 // ── Theme ──
-applyTheme(localStorage.getItem(KEYS.theme) || "dark");
+const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+applyTheme(localStorage.getItem(KEYS.theme) || (prefersLight ? "light" : "dark"));
 
 function applyTheme(theme) {
   root.setAttribute("data-theme", theme);
-  themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+  themeBtn.textContent = theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
+  themeBtn.setAttribute(
+    "aria-label",
+    theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+  );
   localStorage.setItem(KEYS.theme, theme);
 }
 
 themeBtn.addEventListener("click", () => {
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   applyTheme(next);
+  toast(next === "light" ? "Light mode on" : "Dark mode on");
 });
 
 // ── Toast ──
@@ -122,22 +128,39 @@ skillApply.addEventListener("click", () => {
 });
 
 // ── Photo ──
+const viewModal = document.getElementById("viewModal");
+const viewImg = document.getElementById("viewImg");
+const viewEmpty = document.getElementById("viewEmpty");
+const viewClose = document.getElementById("viewClose");
+const viewChange = document.getElementById("viewChange");
+
+function getPhotoSrc() {
+  return localStorage.getItem(KEYS.photo) || "";
+}
+
 function loadPhoto() {
-  const src = localStorage.getItem(KEYS.photo);
+  const src = getPhotoSrc();
   if (src) {
     avatarImg.src = src;
     avatarImg.hidden = false;
+    avatar.classList.add("has-photo");
     document.getElementById("avatarInitials").hidden = true;
   } else {
     avatarImg.removeAttribute("src");
     avatarImg.hidden = true;
+    avatar.classList.remove("has-photo");
     document.getElementById("avatarInitials").hidden = false;
   }
 }
 
 function setPhoto(dataUrl) {
   if (dataUrl) {
-    localStorage.setItem(KEYS.photo, dataUrl);
+    try {
+      localStorage.setItem(KEYS.photo, dataUrl);
+    } catch (err) {
+      toast("Photo too large to save — try a smaller image");
+      return;
+    }
   } else {
     localStorage.removeItem(KEYS.photo);
   }
@@ -149,14 +172,55 @@ function openFilePicker() {
   fileInput.click();
 }
 
+function openViewPhoto() {
+  const src = getPhotoSrc();
+  if (src) {
+    viewImg.src = src;
+    viewImg.classList.add("is-visible");
+    viewEmpty.hidden = true;
+    viewChange.hidden = false;
+  } else {
+    viewImg.removeAttribute("src");
+    viewImg.classList.remove("is-visible");
+    viewEmpty.hidden = false;
+    viewChange.hidden = true;
+  }
+  viewModal.hidden = false;
+}
+
+function closeViewPhoto() {
+  viewModal.hidden = true;
+  viewImg.removeAttribute("src");
+  viewImg.classList.remove("is-visible");
+}
+
 photoBtn.addEventListener("click", openFilePicker);
 avatarEditBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   openFilePicker();
 });
+
+// Click avatar → VIEW photo only (never opens file dialog)
 avatar.addEventListener("click", (e) => {
   if (e.target.closest(".avatar-edit")) return;
-  if (editing || avatarImg.hidden) openFilePicker();
+  e.preventDefault();
+  e.stopPropagation();
+  openViewPhoto();
+});
+
+viewClose.addEventListener("click", closeViewPhoto);
+viewChange.addEventListener("click", () => {
+  closeViewPhoto();
+  openFilePicker();
+});
+viewModal.addEventListener("click", (e) => {
+  if (e.target === viewModal) closeViewPhoto();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!viewModal.hidden) closeViewPhoto();
+  if (!cropModal.hidden) closeCrop();
 });
 
 fileInput.addEventListener("change", () => {
@@ -270,7 +334,7 @@ function setEditing(on) {
   skillEditor.hidden = !on;
   if (on) {
     skillText.value = readSkills().join("\n");
-    toast("Click any text to edit · click photo to change");
+    toast("Click any text to edit · 📷 changes photo · click avatar to view");
   } else {
     saveFields();
     localStorage.setItem(KEYS.skills, JSON.stringify(readSkills()));
